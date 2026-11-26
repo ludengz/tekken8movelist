@@ -189,8 +189,12 @@ CSS/JS 唯一真值在 `tools/back_nav.css` / `back_nav.js`，**两套页面逐�
   角色页 `.lcgl > .lcl` + `.lcseg`，都是「小标签 + 选项组」，不再用 `文/A` 徽标。
   `.lcgl` 复述了 `.ntgl` 的三条属性而非共用——`.ntgl` 在两套页面里各定义一次，
   `header_card.css` 才是两家都读的那一份。
-- `docs/sitemap.xml` 由 `tools/build_sitemap.py` 按磁盘实际页面生成（126 条 URL），
-  只给真实存在的语系发 `xhtml:link`。
+- `docs/sitemap.xml` 由 `tools/build_sitemap.py` 按磁盘实际页面生成（132 条 URL），
+  只给真实存在的语系发 `xhtml:link`。同一次构建还会写出 **`docs/sitemap.txt`**
+  （2026-11-25 起）：同一份 URL 列表、同样的顺序、一行一个，robots.txt 两份都列出。
+  起因是 GSC 从 2026-08 首次提交起就一直把 XML 报成「Couldn't fetch」，没有读取日期；
+  文件本身返回 200、XML 合法，其他 *.github.io 站点也报告过同样的情况。
+  门禁要求 txt 与 XML 的 `<loc>` 逐行一致，`--check` 两份都比对。
 - **5 个管线页三语齐了**（繁體 2026-07-26，英文 2026-07-27）。繁體从来不需要第三份
   快照——它就是把简体语料过一遍转换器，而这 5 页**自己就是自己的语料**，以简体 HTML
   躺在磁盘上。`tools/build_legacy_hant.py` 直接转已发布页面：先按 `<script>`/`<style>`

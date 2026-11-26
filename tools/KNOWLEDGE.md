@@ -404,9 +404,15 @@ ID 跟着变，旧翻译按 ID 查不到。按规范化指令（大小写、`FC.
   IndexNow、2023 年起也停了 sitemap ping，新页只能靠 Search Console 的 sitemap 与
   「请求编入索引」（每日配额约 10 条）。Bing / Yandex / Naver / Seznam 用
   `tools/indexnow_submit.py`（密钥文件在 `docs/` 根目录，发布后再提交，202 = 已受理）。
-- Search Console 的 sitemap 状态长期显示「无法抓取」，但线上 sitemap 合法（200、
-  `application/xml`、robots.txt 已声明），且索引报告里有 62 页已编入——这是 GSC 的
-  显示问题，不是站点缺陷，不要为它改 sitemap 格式。
+- Search Console 的 sitemap 状态长期显示「无法抓取」，而线上 sitemap 是合法的（200、
+  `application/xml`、robots.txt 已声明）。**这不只是显示问题**（2026-11-25 更正了
+  11-19 的判断）：详情页写着 "Sitemap could not be read"，URL 检查写着
+  "Sitemaps: Temporary processing error"，逐页检查发现 27/43 个英文角色页是
+  "URL is unknown to Google"，且没有检测到引荐页面。已编入的 62 页全是 Google 顺着
+  链接爬到的。网上没有确定的原因，其他 *.github.io 站点也报告过同样的情况。
+  对策两条：**不改 XML**，另出一份同源的 `docs/sitemap.txt`（纯文本格式，一行一个
+  URL），在 GSC 里单独提交；同时用「请求编入索引」逐页补，每日配额实测在第 12 次
+  用完，先补热门角色的英文页。复查时看 txt 那条有没有「上次读取」日期。
 
 ### 用 Search Console 的数据做决定（2026-11-19 夜间优化）
 - **流量几乎全在英文页**：近三个月 1.02K 点击 / 40.7K 展示，`/en/` 主页 275 点击，

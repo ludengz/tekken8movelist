@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs"
 INDEX = SITE / "index.html"
 SITEMAP = SITE / "sitemap.xml"
+SITEMAP_TEXT = SITE / "sitemap.txt"
 ROBOTS = SITE / "robots.txt"
 PUBLIC_ROOT = "https://tekken8movelist.github.io/"
 CLOUDFLARE_BEACON_SOURCE = "https://static.cloudflareinsights.com/beacon.min.js"
@@ -430,10 +431,25 @@ class SitePublicationContractTest(unittest.TestCase):
                 for link in alternates:
                     self.assertIn(link.get("href"), expected_urls)
 
+        # the plain-text sitemap (Google reads it when it will not read the XML)
+        # is the XML's <loc> list, same order, one URL per line and nothing else
+        self.assertTrue(SITEMAP_TEXT.is_file())
+        text_bytes = SITEMAP_TEXT.read_bytes()
+        self.assertFalse(text_bytes.startswith(b"\xef\xbb\xbf"), "BOM in sitemap.txt")
+        self.assertNotIn(b"\r", text_bytes)
+        self.assertEqual(
+            text_bytes.decode("utf-8").splitlines(),
+            [
+                location.text
+                for location in root.findall("sm:url/sm:loc", namespace)
+            ],
+        )
+
         robots = ROBOTS.read_text(encoding="utf-8")
         self.assertIn("User-agent: *", robots)
         self.assertIn("Allow: /", robots)
         self.assertIn(f"Sitemap: {PUBLIC_ROOT}sitemap.xml", robots)
+        self.assertIn(f"Sitemap: {PUBLIC_ROOT}sitemap.txt", robots)
 
     def test_phone_layout_media_query_covers_every_page(self) -> None:
         for name in LEGACY_PIPELINE_PAGES:
