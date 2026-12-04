@@ -6,7 +6,7 @@
 <meta name="msvalidate.01" content="08F83A498C9B32D5068AC187C695BD02">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TEKKEN 8 Move List · Frame Data & Command List</title>
-<meta name="description" content="The complete TEKKEN 8 movelist for every fighter: graphical button notation, startup frames, hit levels, damage, throws, stances, Heat moves and sample combos.">
+<meta name="description" content="The complete TEKKEN 8 movelist for every fighter: graphical button notation, startup, block and hit frames, damage, throws, stances, Heat moves and combos.">
 <link rel="canonical" href="https://tekken8movelist.github.io/en/">
 <link rel="alternate" hreflang="zh-Hans" href="https://tekken8movelist.github.io/">
 <link rel="alternate" hreflang="zh-Hant" href="https://tekken8movelist.github.io/zh-Hant/">
@@ -16,19 +16,19 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="TEKKEN 8 Movelist">
 <meta property="og:title" content="TEKKEN 8 Move List · Frame Data & Command List">
-<meta property="og:description" content="Graphical button notation, startup frames and full frame data for all 43 fighters, one page each.">
+<meta property="og:description" content="Graphical button notation with startup, block and hit frames for all 43 fighters, one page each.">
 <meta property="og:url" content="https://tekken8movelist.github.io/en/">
 <meta property="og:image" content="https://tekken8movelist.github.io/assets/homepage-preview.png">
 <meta property="og:image:alt" content="TEKKEN 8 Movelist fighter select">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TEKKEN 8 Move List · Frame Data & Command List">
-<meta name="twitter:description" content="Graphical button notation, startup frames and full frame data for all 43 fighters, one page each.">
+<meta name="twitter:description" content="Graphical button notation with startup, block and hit frames for all 43 fighters, one page each.">
 <meta name="twitter:image" content="https://tekken8movelist.github.io/assets/homepage-preview.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TEKKEN 8 Movelist","alternateName":"TEKKEN 8 Movelist","url":"https://tekken8movelist.github.io/en/","inLanguage":"en","description":"Graphical button notation, startup frames and full frame data for all 43 fighters, one page each."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TEKKEN 8 Movelist","alternateName":"TEKKEN 8 Movelist","url":"https://tekken8movelist.github.io/en/","inLanguage":"en","description":"Graphical button notation with startup, block and hit frames for all 43 fighters, one page each."}</script>
 <script>document.documentElement.classList.add('dark');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&amp;display=swap&amp;text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%B7%E2%80%94%E2%80%9C%E2%80%9D%E2%80%BA%E2%84%A2%E7%AE%80%E7%B9%81" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&amp;display=swap&amp;text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%B7%E2%80%94%E2%80%9C%E2%80%9D%E2%80%BA%E2%84%A2%E7%AE%80%E7%B9%81"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&amp;display=swap&amp;text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%B7%E2%80%94%E2%80%BA%E2%84%A2%E7%AE%80%E7%B9%81" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&amp;display=swap&amp;text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%B7%E2%80%94%E2%80%BA%E2%84%A2%E7%AE%80%E7%B9%81"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,600;0,700;0,800;1,800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,600;0,700;0,800;1,800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap"></noscript>
 <style>
 /* ============ tokens (Movelist Hub design system) ============ */
@@ -443,7 +443,7 @@ svg.flxbolts{position:absolute;inset:0;width:100%;height:100%;pointer-events:non
   <div>
     <div class="kicker">Tekken 8</div>
     <h1>Move List for Every Fighter</h1>
-    <p class="sub">Pick a fighter for the full movelist — graphical input notation, per-move startup frames, data from Wavu Wiki</p>
+    <p class="sub">Pick a fighter for the full movelist — graphical input notation, startup, block and hit frames, data from Wavu Wiki</p>
   </div>
   <div class="ctl">
     <div class="grp">
@@ -625,7 +625,7 @@ svg.flxbolts{position:absolute;inset:0;width:100%;height:100%;pointer-events:non
     var n = visCards().length;
     cnt.textContent = raw ? n + ' matches' : '43 movelists · 44 fighters';
     none.classList.toggle('show', n === 0);
-    if (n === 0) noneQ.textContent = 'No match for “' + q.value.trim() + '”';
+    if (n === 0) noneQ.textContent = 'No match for "' + q.value.trim() + '"';
     cur(null);
   }
   q.addEventListener('input', filter);

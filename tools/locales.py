@@ -664,7 +664,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "titleTemplate": "TEKKEN 8 {canonical} Move List · Combos & Frame Data",
         "descLead": (
             "TEKKEN 8 {canonical} move list: all {moves} moves with inputs, "
-            "startup frames, hit levels and damage"
+            "damage, startup, block and hit frames"
         ),
         "descThrows": ", throw breaks",
         "descStances": ", {value} stances",
@@ -678,8 +678,8 @@ STRINGS: dict[str, dict[str, object]] = {
         "breadcrumbPageTemplate": "{canonical} move list",
         "introPrimaryTemplate": (
             "The complete TEKKEN 8 {canonical} move list. {canonical} has "
-            "{moves} moves listed here, with inputs, startup frames, damage "
-            "and hit levels, plus {count} combo routes."
+            "{moves} moves listed here, with inputs, damage, hit levels and "
+            "startup, block and hit frames, plus {count} combo routes."
         ),
         # same rule as the section headings: the Chinese pages carry an English
         # summary that a Chinese reader can use, the reverse helps nobody

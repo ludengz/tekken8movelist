@@ -66,7 +66,7 @@ HUB_STRINGS = {
         "hant": "選擇角色查看完整出招表 · 圖形化按鍵記法 · 逐招發生幀 · 資料源自 Wavu Wiki",
         "en": (
             "Pick a fighter for the full movelist — graphical input notation, "
-            "per-move startup frames, data from Wavu Wiki"
+            "startup, block and hit frames, data from Wavu Wiki"
         ),
     },
     "notationLabel": {"hans": "记法", "hant": "記法", "en": "Notation"},
@@ -81,8 +81,8 @@ HUB_STRINGS = {
         "hant": "試試角色的中文名或英文名",
         "en": "Try the fighter's name or an alias",
     },
-    "noneQueryOpen": {"hans": "未找到「", "hant": "未找到「", "en": "No match for “"},
-    "noneQueryClose": {"hans": "」", "hant": "」", "en": "”"},
+    "noneQueryOpen": {"hans": "未找到「", "hant": "未找到「", "en": "No match for \""},
+    "noneQueryClose": {"hans": "」", "hant": "」", "en": "\""},
     "matchCount": {"hans": " 名匹配", "hant": " 名符合", "en": " matches"},
     "searchPlaceholder": {
         "hans": "搜索角色 · 中文名 / English",
@@ -168,8 +168,8 @@ HUB_STRINGS = {
         ),
         "en": (
             "The complete TEKKEN 8 movelist for every fighter: graphical "
-            "button notation, startup frames, hit levels, damage, throws, "
-            "stances, Heat moves and sample combos."
+            "button notation, startup, block and hit frames, damage, throws, "
+            "stances, Heat moves and combos."
         ),
     },
     "siteName": {
@@ -181,7 +181,7 @@ HUB_STRINGS = {
         "hans": "高质量中文招式名、图形化四键映射与三种输入记法，一页查看完整招式与帧数资料。",
         "hant": "高品質中文招式名、圖形化四鍵對應與三種輸入記法，一頁查看完整招式與幀數資料。",
         "en": (
-            "Graphical button notation, startup frames and full frame data "
+            "Graphical button notation with startup, block and hit frames "
             "for all 43 fighters, one page each."
         ),
     },
