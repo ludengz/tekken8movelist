@@ -2110,7 +2110,11 @@ def build_page(
         ensure_ascii=False,
         separators=(",", ":"),
     ).replace("<", "\\u003c")
-    intro = escape(s["introPrimaryTemplate"].format(**names))
+    intro = escape(
+        s["introPrimaryTemplate"].format(
+            moves=visible_move_count, count=combo_count, **names
+        )
+    )
     intro_alt = s["introSecondaryTemplate"].format(**names).strip()
     if intro_alt:
         intro += f'<span class="en">{escape(intro_alt)}</span>'

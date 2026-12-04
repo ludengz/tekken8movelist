@@ -611,7 +611,7 @@ STRINGS: dict[str, dict[str, object]] = {
         # the site name in English is also the search term; "中文" would be a
         # lie here and costs the phrase people actually type
         "siteName": "TEKKEN 8 Movelist · Frame Data & Command List",
-        "titleTemplate": "TEKKEN 8 {canonical} Move List · Frame Data & Command List",
+        "titleTemplate": "TEKKEN 8 {canonical} Move List · Combos & Frame Data",
         "descLead": (
             "TEKKEN 8 {canonical} move list: all {moves} moves with inputs, "
             "startup frames, hit levels and damage"
@@ -627,9 +627,9 @@ STRINGS: dict[str, dict[str, object]] = {
         "breadcrumbHome": "Home",
         "breadcrumbPageTemplate": "{canonical} move list",
         "introPrimaryTemplate": (
-            "The complete TEKKEN 8 {canonical} move list: every command, "
-            "startup frames, damage and hit level, plus throws, stances, "
-            "Heat moves and sample combos on one page."
+            "The complete TEKKEN 8 {canonical} move list. {canonical} has "
+            "{moves} moves listed here, with inputs, startup frames, damage "
+            "and hit levels, plus {count} combo routes."
         ),
         # same rule as the section headings: the Chinese pages carry an English
         # summary that a Chinese reader can use, the reverse helps nobody

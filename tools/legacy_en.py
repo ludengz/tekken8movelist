@@ -474,19 +474,19 @@ PHRASES = {
     "风间准 · 飞白轮廓角色像": "Jun Kazama · flying-white outline portrait",
     "铁拳8 风间准（Jun Kazama）头像": "TEKKEN 8 Jun Kazama portrait",
     "铁拳8 风间准（Jun Kazama）出招表 | TEKKEN 8 Jun Kazama Move List":
-        "TEKKEN 8 Jun Kazama Move List · Frame Data & Command List",
+        "TEKKEN 8 Jun Kazama Move List · Combos & Frame Data",
     "凌晓雨": "Ling Xiaoyu",
     "凌晓雨出招表": "Ling Xiaoyu move list",
     "凌晓雨 · 飞白轮廓角色像": "Ling Xiaoyu · flying-white outline portrait",
     "铁拳8 凌晓雨（Ling Xiaoyu）头像": "TEKKEN 8 Ling Xiaoyu portrait",
     "铁拳8 凌晓雨（Ling Xiaoyu）出招表 | TEKKEN 8 Ling Xiaoyu Move List":
-        "TEKKEN 8 Ling Xiaoyu Move List · Frame Data & Command List",
+        "TEKKEN 8 Ling Xiaoyu Move List · Combos & Frame Data",
     "国光二世": "Kunimitsu II",
     "国光二世出招表": "Kunimitsu II move list",
     "国光二世 · 飞白轮廓角色像": "Kunimitsu II · flying-white outline portrait",
     "铁拳8 国光二世（Kunimitsu II）头像": "TEKKEN 8 Kunimitsu II portrait",
     "铁拳8 国光二世（Kunimitsu II）出招表 | TEKKEN 8 Kunimitsu II Move List":
-        "TEKKEN 8 Kunimitsu II Move List · Frame Data & Command List",
+        "TEKKEN 8 Kunimitsu II Move List · Combos & Frame Data",
     "克莱夫·罗兹菲尔德": "Clive Rosfield",
     "克莱夫·罗兹菲尔德出招表": "Clive Rosfield move list",
     "克莱夫·罗兹菲尔德 · 飞白轮廓角色像":
@@ -494,13 +494,13 @@ PHRASES = {
     "铁拳8 克莱夫·罗兹菲尔德（Clive Rosfield）头像":
         "TEKKEN 8 Clive Rosfield portrait",
     "铁拳8 克莱夫·罗兹菲尔德（Clive Rosfield）出招表 | TEKKEN 8 Clive Rosfield Move List":
-        "TEKKEN 8 Clive Rosfield Move List · Frame Data & Command List",
+        "TEKKEN 8 Clive Rosfield Move List · Combos & Frame Data",
     "马歇尔·洛": "Marshall Law",
     "马歇尔·洛出招表": "Marshall Law move list",
     "马歇尔·洛 · 飞白轮廓角色像": "Marshall Law · flying-white outline portrait",
     "铁拳8 马歇尔·洛（Marshall Law）头像": "TEKKEN 8 Marshall Law portrait",
     "铁拳8 马歇尔·洛（Marshall Law）出招表 | TEKKEN 8 Marshall Law Move List":
-        "TEKKEN 8 Marshall Law Move List · Frame Data & Command List",
+        "TEKKEN 8 Marshall Law Move List · Combos & Frame Data",
 
     # -- official profile values ------------------------------------------
     "日本": "Japan",

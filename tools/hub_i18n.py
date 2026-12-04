@@ -59,7 +59,7 @@ HUB_STRINGS = {
     "hubTitle": {
         "hans": "全角色出招表",
         "hant": "全角色出招表",
-        "en": "Every Fighter",
+        "en": "Move List for Every Fighter",
     },
     "hubSub": {
         "hans": "选择角色查看完整出招表 · 图形化按键记法 · 逐招发生帧 · 数据源自 Wavu Wiki",
