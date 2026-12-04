@@ -25,6 +25,13 @@ if str(TOOLS) not in sys.path:
 
 from accent_contrast import band_color  # noqa: E402
 from css_inline import strip_css_comments  # noqa: E402
+from frame_advantage import (  # noqa: E402
+    advantage_class,
+    advantage_markup,
+    advantage_text,
+    column_switch,
+    render_advantage_cells,
+)
 from locales import (  # noqa: E402
     DEFAULT_LOCALE,
     LOCALES,
@@ -80,12 +87,14 @@ PAGE_CSS = strip_css_comments("".join(
         "season2_page.css",
         "header_card.css",
         "legend_card.css",
+        "frame_columns.css",
         "back_nav.css",
     )
 ))
 PAGE_SCRIPT = (
     "\n"
     + (TOOLS / "season2_page.js").read_text(encoding="utf-8")
+    + (TOOLS / "frame_columns.js").read_text(encoding="utf-8")
     + (TOOLS / "back_nav.js").read_text(encoding="utf-8")
 )
 
@@ -725,6 +734,7 @@ def render_move_row(
             [
                 damage_cell,
                 f'<td class="rng">{render_move_target(move, s)}</td>',
+                *render_advantage_cells(move, s),
             ]
         )
     return f"<tr {attrs}>" + "".join(cells) + "</tr>"
@@ -749,8 +759,10 @@ def render_table(
     else:
         header = (
             f'<tr><th>{s["thMove"]}</th><th>{s["thInput"]}</th>'
-            f'<th>{s["thStartup"]}</th><th>{s["thDmg"]}</th>'
-            f'<th>{s["thLevel"]}</th></tr>'
+            f'<th>{s["thStartup"]}</th><th class="c-dmg">{s["thDmg"]}</th>'
+            f'<th class="c-lvl">{s["thLevel"]}</th>'
+            f'<th class="c-blk">{s["thBlock"]}</th>'
+            f'<th class="c-hit">{s["thOnHit"]}</th></tr>'
         )
     columns = table_columns(s["locale"], kind)
     rows = []
@@ -2204,6 +2216,7 @@ def build_page(
       <div class="hdrctl">
         <div class="ntgl" id="thgl" aria-label="{escape(s["themeAria"], quote=True)}">{s["themeLabel"]}<span class="seg"><button type="button" id="thd" class="on" aria-pressed="true">{s["themeDark"]}</button><button type="button" id="thl" aria-pressed="false">{s["themeLight"]}</button></span></div>
         <div class="ntgl" id="ntgl" aria-label="{escape(s["notationAria"], quote=True)}">{s["notationLabel"]}<span class="seg"><button type="button" id="ng" class="on" aria-pressed="true">{s["ntGfx"]}</button><button type="button" id="nn" aria-pressed="false">{s["ntNn"]}</button><button type="button" id="nt" aria-pressed="false">{s["ntTxt"]}</button></span></div>
+        {column_switch(s)}
       </div>
     </div>
     <h1>{escape(display)}{secondary_html}<span class="hsub">{s["pageKind"]}</span></h1>
@@ -2212,6 +2225,7 @@ def build_page(
 </header>
 <div class="legend">
   <div class="lgtop">{legend_top}</div>
+  <div class="lgsub fd-only">{s["legendFrames"]}</div>
   <div class="lgsub txt-only">{s["legendKeys"]}</div>
   <div class="lgsub gfx-only">{legend_gfx}</div>
 </div>

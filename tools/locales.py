@@ -222,6 +222,10 @@ STRINGS: dict[str, dict[str, object]] = {
         "ntGfx": "按键图",
         "ntNn": "无数字",
         "ntTxt": "文字",
+        "colsLabel": "数据",
+        "colsAria": "数据列",
+        "colsDmg": "伤害",
+        "colsFd": "帧数",
         "pageKind": "铁拳 8 出招表",
         "bioCountry": "国家",
         "bioStyle": "拳法",
@@ -246,6 +250,10 @@ STRINGS: dict[str, dict[str, object]] = {
         "thStartup": "发生",
         "thDmg": "伤害",
         "thLevel": "判定",
+        "thBlock": "被防",
+        "thOnHit": "命中",
+        "advBlock": "防",
+        "advHit": "命中",
         "thSide": "方向",
         "thBreak": "挣脱",
         # --- hit levels ---
@@ -294,6 +302,15 @@ STRINGS: dict[str, dict[str, object]] = {
         ),
         "legendStartupLabel": "发生",
         "legendStartup": "首击冲击帧（i=impact，越小越快，依 Wavu）",
+        # suffix letters as defined on wavu.wiki/t/Notation; combinations such as
+        # `cg` are not defined there, so only the single letters are explained
+        "legendFrames": (
+            "<span><b>被防 · 命中</b>　+ 我方先动　− 对方先动　"
+            '<span class="sp-plus">蓝</span>=防住也有利　'
+            '<span class="sp-punish">红</span>=−10 或更差　CH=康特时</span>'
+            "<span><b>后缀（对手状态）</b>　a=浮空　d=倒地　c=蹲姿　g=可防御　"
+            "s=踉跄　b=背身　w=撞墙　括号=可受身的帧　大写代码=架势/状态</span>"
+        ),
         "legendCount": "{moves} 条源记录 / {visible} 条表内招式 / {frames} 条有发生帧{collapsed}",
         "legendCollapsed": "；十连技的 {count} 条递进源卡合并为完整招式",
         "legendKeys": (
@@ -372,6 +389,10 @@ STRINGS: dict[str, dict[str, object]] = {
         "ntGfx": "按鍵圖",
         "ntNn": "無數字",
         "ntTxt": "文字",
+        "colsLabel": "資料",
+        "colsAria": "資料欄",
+        "colsDmg": "傷害",
+        "colsFd": "幀數",
         "pageKind": "鐵拳 8 出招表",
         "bioCountry": "國家",
         "bioStyle": "拳法",
@@ -394,6 +415,10 @@ STRINGS: dict[str, dict[str, object]] = {
         "thStartup": "發生",
         "thDmg": "傷害",
         "thLevel": "判定",
+        "thBlock": "被防",
+        "thOnHit": "命中",
+        "advBlock": "防",
+        "advHit": "命中",
         "thSide": "方向",
         "thBreak": "掙脫",
         "targetLabels": _TARGET_LABELS_HANT,
@@ -438,6 +463,13 @@ STRINGS: dict[str, dict[str, object]] = {
         ),
         "legendStartupLabel": "發生",
         "legendStartup": "首擊衝擊幀（i=impact，越小越快，依 Wavu）",
+        "legendFrames": (
+            "<span><b>被防 · 命中</b>　+ 我方先動　− 對方先動　"
+            '<span class="sp-plus">藍</span>=防住也有利　'
+            '<span class="sp-punish">紅</span>=−10 或更差　CH=康特時</span>'
+            "<span><b>後綴（對手狀態）</b>　a=浮空　d=倒地　c=蹲姿　g=可防禦　"
+            "s=踉蹌　b=背身　w=撞牆　括號=可受身的幀　大寫代碼=架勢/狀態</span>"
+        ),
         "legendCount": "{moves} 條源紀錄 / {visible} 條表內招式 / {frames} 條有發生幀{collapsed}",
         "legendCollapsed": "；十連技的 {count} 條遞進來源卡合併為完整招式",
         "legendKeys": (
@@ -511,6 +543,10 @@ STRINGS: dict[str, dict[str, object]] = {
         "ntGfx": "Buttons",
         "ntNn": "No digits",
         "ntTxt": "Text",
+        "colsLabel": "Columns",
+        "colsAria": "Table columns",
+        "colsDmg": "Damage",
+        "colsFd": "Frames",
         "pageKind": "TEKKEN 8 move list",
         "bioCountry": "COUNTRY",
         "bioStyle": "STYLE",
@@ -539,6 +575,10 @@ STRINGS: dict[str, dict[str, object]] = {
         "thStartup": "i",
         "thDmg": "Dmg",
         "thLevel": "Hit",
+        "thBlock": "Block",
+        "thOnHit": "On hit",
+        "advBlock": "Block",
+        "advHit": "Hit",
         "thSide": "Side",
         "thBreak": "Break",
         "targetLabels": _TARGET_LABELS_EN,
@@ -588,6 +628,16 @@ STRINGS: dict[str, dict[str, object]] = {
         ),
         "legendStartupLabel": "i",
         "legendStartup": "startup frames to first impact — lower is faster, per Wavu",
+        "legendFrames": (
+            "<span><b>Block · Hit</b>　+ you move first　− they move first　"
+            '<span class="sp-plus">blue</span> = plus on block　'
+            '<span class="sp-punish">red</span> = −10 or worse　'
+            "CH = on counter hit</span>"
+            "<span><b>Suffix (opponent)</b>　a = airborne　d = downed　"
+            "c = crouching　g = can guard　s = stagger　b = back turned　"
+            "w = wall crush　( ) = frame they can tech　"
+            "capitals = stance or state</span>"
+        ),
         "legendCount": "{moves} source records / {visible} listed moves / {frames} with startup{collapsed}",
         "legendCollapsed": "; the 10-hit string's {count} progressive source cards are merged into whole moves",
         "legendKeys": (

@@ -22,6 +22,8 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import build_legacy_en as builder  # noqa: E402
+import patch_legacy_pages as patcher  # noqa: E402
+from frame_advantage import advantage_text  # noqa: E402
 from legacy_en import CAPSULES, MOVE_DESCRIPTIONS, MOVE_NAMES, PHRASES  # noqa: E402
 from patch_legacy_pages import LEGACY_PAGES  # noqa: E402
 
@@ -191,6 +193,50 @@ class LegacyEnglishTests(unittest.TestCase):
         for chinese, english in CAPSULES.items():
             with self.subTest(state=chinese):
                 self.assertFalse(CHINESE.search(english))
+
+
+class FrameAdvantageMatchTests(unittest.TestCase):
+    """A pipeline row takes a Wavu card's frames only for the whole command."""
+
+    def lookup(self, key: str, command: str) -> dict:
+        return patcher.advantage_for(
+            command, patcher.PIPELINE_CONFIG[key], patcher.load_advantage(key)
+        )
+
+    def test_a_string_takes_its_own_frames_not_its_first_hits(self) -> None:
+        table = patcher.load_advantage("jun")
+        self.assertNotEqual(table["1"]["block"], table["1,2,2"]["block"])
+        self.assertEqual(self.lookup("jun", "1, 2, 2"), table["1,2,2"])
+
+    def test_rows_without_one_card_of_their_own_show_nothing(self) -> None:
+        for key, command in (
+            ("jun", "d/b+4, (4, 4)"),
+            ("xiaoyu", "d/f+1 (转背身)"),
+            ("clive", "d/f+3 命中时 1"),
+            ("kunimitsu", "SS+2, B / SS+2, 1+2"),
+        ):
+            with self.subTest(key=key, command=command):
+                self.assertEqual(self.lookup(key, command), {})
+
+    def test_every_filled_cell_is_a_value_wavu_lists(self) -> None:
+        cell = re.compile(
+            r'<td class="blk[^"]*"([^>]*)><i class="adl">防</i>(.*?)</td>'
+        )
+        for key, filename in LEGACY_PAGES.items():
+            with self.subTest(character=key):
+                listed = {
+                    re.sub(r"\s+", "", advantage_text(entry["block"]))
+                    for entry in patcher.load_advantage(key).values()
+                }
+                page = (SITE / filename).read_text(encoding="utf-8")
+                cells = cell.findall(page)
+                self.assertGreater(len(cells), 80)
+                for attrs, body in cells:
+                    whole = re.search(r'title="([^"]*)"', attrs)
+                    text = whole.group(1) if whole else body.replace("<wbr>", "")
+                    text = re.sub(r"\s+", "", html.unescape(text))
+                    if text != "—":
+                        self.assertIn(text, listed)
 
 
 if __name__ == "__main__":

@@ -136,7 +136,11 @@ class LawPageContractTest(unittest.TestCase):
         self.assertIn("TekkenDocs", html)
         self.assertNotIn("</span>、<span", html)
         self.assertNotIn("<th>发生</th><th>判定</th><th>伤害</th>", html)
-        self.assertIn("<th>发生</th><th>伤害</th><th>判定</th>", html)
+        self.assertIn(
+            '<th>发生</th><th class="c-dmg">伤害</th><th class="c-lvl">判定</th>'
+            '<th class="c-blk">被防</th><th class="c-hit">命中</th>',
+            html,
+        )
         self.assertNotRegex(
             html,
             r'<td class="fr">.*?</td><td class="rng">.*?</td><td class="dmg">',
@@ -182,7 +186,8 @@ class LawPageContractTest(unittest.TestCase):
 
         for chunk, expected_moves, expected_rows, expected_cells in (
             (throws, 9, (5, 4), 6),
-            (attacks, 116, (58, 58), 5),
+            # both column pairs: damage + level, on block + on hit
+            (attacks, 116, (58, 58), 7),
         ):
             self.assertEqual(chunk.count('<td class="name">'), expected_moves)
             bodies = re.findall(r"<tbody>(.*?)</tbody>", chunk, re.S)

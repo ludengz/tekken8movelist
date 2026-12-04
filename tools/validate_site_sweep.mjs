@@ -11,6 +11,7 @@
 //                                    error, no broken local image
 //   character pages, same widths     no table text cut off by an ellipsis or
 //                                    hidden overflow (both axes)
+//   character pages, same widths     again in the frames view (column switch)
 //   character pages, both themes     footer text and tag badges at WCAG AA
 //
 // The network is cut off: everything a page needs is local, and an external
@@ -169,6 +170,13 @@ try {
         character: target.character,
         checkContrast: target.character && viewport.width === CONTRAST_WIDTH,
       });
+      if (target.character) {
+        // same checks with the other pair of table columns in view
+        await page.locator('#cfd').click();
+        const inFrames = await page.evaluate(inspect, { character: true, checkContrast: false });
+        problems.push(...inFrames.map((problem) => `frames view: ${problem}`));
+        await page.locator('#cdm').click();
+      }
       problems.push(...errors);
       checks += 1;
       if (problems.length) failures.push({ page: target.rel, width: viewport.width, problems });

@@ -72,8 +72,10 @@ const locales = [
       { width: 1480, theme: 'light', mode: 'gfx', stackedLayout: false },
       { width: 1480, theme: 'light', mode: 'nn', stackedLayout: false },
       { width: 1480, theme: 'light', mode: 'txt', stackedLayout: false },
+      { width: 1480, theme: 'dark', mode: 'gfx', cols: 'fd', stackedLayout: false },
+      { width: 1480, theme: 'light', mode: 'txt', cols: 'fd', stackedLayout: false },
     ],
-    responsive: [1280, 1024, 760, 390],
+    responsive: [1280, 1024, 760, 390, { width: 760, cols: 'fd' }, { width: 390, cols: 'fd' }],
     full: true,
   },
   {
@@ -84,8 +86,9 @@ const locales = [
       { width: 1480, theme: 'dark', mode: 'gfx', stackedLayout: false },
       { width: 1480, theme: 'light', mode: 'txt', stackedLayout: false },
       { width: 1480, theme: 'dark', mode: 'nn', stackedLayout: false },
+      { width: 1480, theme: 'dark', mode: 'gfx', cols: 'fd', stackedLayout: false },
     ],
-    responsive: [390],
+    responsive: [390, { width: 390, cols: 'fd' }],
     full: false,
   },
   {
@@ -96,8 +99,9 @@ const locales = [
       { width: 1480, theme: 'dark', mode: 'gfx', stackedLayout: false },
       { width: 1480, theme: 'light', mode: 'txt', stackedLayout: false },
       { width: 1480, theme: 'dark', mode: 'nn', stackedLayout: false },
+      { width: 1480, theme: 'dark', mode: 'gfx', cols: 'fd', stackedLayout: false },
     ],
-    responsive: [390],
+    responsive: [390, { width: 390, cols: 'fd' }],
     full: false,
   },
 ];
@@ -130,6 +134,7 @@ for (const locale of locales) {
 }
 const notationButtons = { gfx: '#ng', nn: '#nn', txt: '#nt' };
 const themeButtons = { dark: '#thd', light: '#thl' };
+const columnButtons = { dmg: '#cdm', fd: '#cfd' };
 const screenshotDir = process.env.SCREENSHOT_DIR
   ? resolve(process.cwd(), process.env.SCREENSHOT_DIR)
   : null;
@@ -185,7 +190,7 @@ async function stubCloudflareWebAnalytics(context) {
 }
 
 async function collectMetrics(page, expected) {
-  return page.evaluate(({ theme: expectedTheme, mode: expectedMode, stackedLayout, width, rowHeight }) => {
+  return page.evaluate(({ theme: expectedTheme, mode: expectedMode, cols: expectedCols, stackedLayout, width, rowHeight }) => {
     const label = (element) =>
       element.closest('[data-record-id]')?.getAttribute('data-record-id') ||
       element.id ||
@@ -255,7 +260,8 @@ async function collectMetrics(page, expected) {
     const contentOverlaps = width > 640 ? [...document.querySelectorAll(
       'section:not(.tipsPage) tr[data-record-id]',
     )].flatMap((row) => {
-      const cells = [...row.cells];
+      // the column pair not in view is display:none and has no box to compare
+      const cells = [...row.cells].filter((cell) => getComputedStyle(cell).display !== 'none');
       return cells.slice(0, -1).flatMap((cell, index) => {
         const next = cells[index + 1].getBoundingClientRect();
         const contentRight = visibleContentRight(cell);
@@ -321,15 +327,51 @@ async function collectMetrics(page, expected) {
     const activeTheme = [...document.querySelectorAll('#thd,#thl')]
       .filter((button) => button.classList.contains('on') && button.getAttribute('aria-pressed') === 'true')
       .map((button) => button.id);
+    const activeColumns = [...document.querySelectorAll('#cdm,#cfd')]
+      .filter((button) => button.classList.contains('on') && button.getAttribute('aria-pressed') === 'true')
+      .map((button) => button.id);
+    // exactly one pair of columns at a time, in every move row
+    const wantsFrames = expectedCols === 'fd';
+    const columnPairIssues = [...document.querySelectorAll('table.move-table tr[data-record-id]')]
+      .filter((row) => {
+        const shown = (selector) => {
+          const cell = row.querySelector(selector);
+          return Boolean(cell) && getComputedStyle(cell).display !== 'none';
+        };
+        return shown('td.blk') !== wantsFrames || shown('td.ohit') !== wantsFrames
+          || shown('td.dmg') === wantsFrames || shown('td.rng') === wantsFrames;
+      })
+      .map(label);
+    // a frame value must not break inside itself: `+27a` over two lines reads
+    // as two numbers. Cells wrap at spaces and `~` only.
+    const brokenFrameValues = [...document.querySelectorAll('td.blk,td.ohit')]
+      .filter((cell) => getComputedStyle(cell).display !== 'none')
+      .flatMap((cell) => {
+        const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        const broken = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const match of node.data.matchAll(/[^\s~/]+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            const tops = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+            if (tops.size > 1) broken.push({ label: label(cell), value: match[0] });
+          }
+        }
+        return broken;
+      });
+    const legendFrames = document.querySelector('.legend .lgsub.fd-only');
     const activeButtonColors = [...new Set(
       [...document.querySelectorAll('.tk-b i.on')].map((button) => getComputedStyle(button).color),
     )];
     const transparent = (color) => color === 'transparent' || color === 'rgba(0, 0, 0, 0)';
     let storedTheme = null;
     let storedNotation = null;
+    let storedColumns = null;
     try {
       storedTheme = localStorage.getItem('tk-theme');
       storedNotation = localStorage.getItem('tk-notation');
+      storedColumns = localStorage.getItem('tk-cols');
     } catch (_) {}
 
     const homeLinks = [...document.querySelectorAll('[data-home]')];
@@ -429,6 +471,11 @@ async function collectMetrics(page, expected) {
       graphicalColorsValid: activeButtonColors.length > 0 && activeButtonColors.every((color) => !transparent(color)),
       storedTheme,
       storedNotation,
+      storedColumns,
+      activeColumns,
+      columnPairIssues,
+      brokenFrameValues,
+      framesLegendVisible: Boolean(legendFrames) && isVisibleContent(legendFrames),
     };
   }, expected);
 }
@@ -541,6 +588,18 @@ function analyzeMetrics(metrics, expected, runtimeErrors) {
     problems.push(`legend button-map half visible=${legend.gfxVisible} in ${expected.mode} mode`);
   }
 
+  const cols = expected.cols ?? 'dmg';
+  if (metrics.activeColumns.join() !== columnButtons[cols].slice(1)) problems.push('column toggle state');
+  if (metrics.storedColumns !== cols) problems.push(`stored columns: ${metrics.storedColumns}`);
+  if (metrics.columnPairIssues.length) {
+    problems.push(`column pair visibility: ${metrics.columnPairIssues.slice(0, 8).join(', ')}`);
+  }
+  if (metrics.brokenFrameValues.length) {
+    problems.push(`frame value broken across lines: ${JSON.stringify(metrics.brokenFrameValues.slice(0, 12))}`);
+  }
+  if (metrics.framesLegendVisible !== (cols === 'fd')) {
+    problems.push(`frames legend visible=${metrics.framesLegendVisible} in ${cols} columns`);
+  }
   if (metrics.storedNotation !== expected.mode) problems.push(`stored notation: ${metrics.storedNotation}`);
   if (runtimeErrors.length) problems.push(runtimeErrors.join('; '));
   return problems;
@@ -548,13 +607,15 @@ function analyzeMetrics(metrics, expected, runtimeErrors) {
 
 async function captureScreenshot(page, character, expected) {
   if (!screenshotDir) return;
-  const filename = `${character}-${expected.width}-${expected.theme}-${expected.mode}.png`;
+  const cols = expected.cols === 'fd' ? '-fd' : '';
+  const filename = `${character}-${expected.width}-${expected.theme}-${expected.mode}${cols}.png`;
   await page.screenshot({ path: join(screenshotDir, filename), fullPage: true });
 }
 
 async function runState(page, character, expected, runtimeErrors, results) {
   await page.locator(themeButtons[expected.theme]).click();
   await page.locator(notationButtons[expected.mode]).click();
+  await page.locator(columnButtons[expected.cols ?? 'dmg']).click();
   const metrics = await collectMetrics(page, expected);
   const stateErrors = runtimeErrors.splice(0, runtimeErrors.length);
   const problems = analyzeMetrics(metrics, expected, stateErrors);
@@ -649,6 +710,28 @@ async function runLegacyLegendStates(browser, results) {
         problems.push(...runtimeErrors.splice(0, runtimeErrors.length));
         results.push({ character, mode, legacy: true, problems });
       }
+      // the frames view: the switch works, one pair of columns at a time, and
+      // the page is no wider for it
+      await page.locator(columnButtons.fd).click();
+      const frames = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll('tr')].filter((row) => row.querySelector(':scope > td.blk'));
+        const shown = (row, selector) => getComputedStyle(row.querySelector(`:scope > ${selector}`)).display !== 'none';
+        return {
+          rows: rows.length,
+          filled: rows.filter((row) => /\d/.test(row.querySelector('td.blk').textContent)).length,
+          wrong: rows.filter((row) => !shown(row, 'td.blk') || !shown(row, 'td.ohit')
+            || shown(row, 'td.dmg') || shown(row, 'td.rng')).length,
+          legend: getComputedStyle(document.querySelector('.legend .lgsub.fd-only')).display !== 'none',
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        };
+      });
+      const frameProblems = [];
+      if (frames.rows < 80) frameProblems.push(`only ${frames.rows} rows carry frame cells`);
+      if (frames.filled < frames.rows * 0.6) frameProblems.push(`only ${frames.filled}/${frames.rows} rows have an on-block value`);
+      if (frames.wrong) frameProblems.push(`${frames.wrong} rows show the wrong column pair`);
+      if (!frames.legend) frameProblems.push('frames legend not visible');
+      if (frames.overflow) frameProblems.push('page overflows horizontally');
+      results.push({ character, mode: 'frames', legacy: true, problems: frameProblems });
     } finally {
       await context.close();
     }
@@ -704,6 +787,7 @@ try {
               width: 1480,
               theme: 'light',
               mode: 'txt',
+              cols: 'fd',
               stackedLayout: false,
               rowHeight: locale.rowHeight,
               locale: locale.id,
@@ -719,7 +803,8 @@ try {
 
     for (const [character, filename] of Object.entries(pages)) {
       if (!existsSync(join(tree, filename))) continue;
-      for (const width of locale.responsive) {
+      for (const entry of locale.responsive) {
+        const { width, cols } = typeof entry === 'number' ? { width: entry } : entry;
         const context = await browser.newContext({ viewport: { width, height: 1000 } });
         try {
           await stubCloudflareWebAnalytics(context);
@@ -733,6 +818,7 @@ try {
               width,
               theme: 'dark',
               mode: 'gfx',
+              cols,
               stackedLayout: true,
               rowHeight: locale.rowHeight,
               locale: locale.id,
@@ -764,7 +850,7 @@ const perLocaleStateCount = Object.fromEntries(locales.map((locale) => [
   locale.id,
   results.filter((result) => result.locale === locale.id).length,
 ]));
-const expectedLegacyStateCount = legacyPages.length * 3;
+const expectedLegacyStateCount = legacyPages.length * 4;
 console.log(JSON.stringify({
   stateCount: results.length,
   expectedStateCount,

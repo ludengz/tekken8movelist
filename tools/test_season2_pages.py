@@ -1132,6 +1132,9 @@ class Season2BuildTests(unittest.TestCase):
                     "ng",
                     "nn",
                     "nt",
+                    "clgl",
+                    "cdm",
+                    "cfd",
                 ):
                     self.assertIn(f'id="{control_id}"', html)
                 self.assertIn("localStorage", html)
@@ -1279,7 +1282,27 @@ class Season2BuildTests(unittest.TestCase):
                         self.assertEqual(len(row["cells"]), 6, move_id)
                         self.assertTrue(row["cells"][-1]["text"], move_id)
                     elif len(row["covered_record_ids"]) == 1:
-                        self.assertEqual(len(row["cells"]), 5, move_id)
+                        # name, command, startup, then both column pairs:
+                        # damage + level and on block + on hit
+                        self.assertEqual(
+                            [
+                                cell["class"].split()[0]
+                                for cell in row["cells"][-4:]
+                            ],
+                            ["dmg", "rng", "blk", "ohit"],
+                            move_id,
+                        )
+                        self.assertEqual(len(row["cells"]), 7, move_id)
+                        block = module.advantage_text(move.get("block", ""))
+                        shown = row["cells"][-2]["text"]
+                        self.assertTrue(shown.startswith("防"), move_id)
+                        self.assertEqual(
+                            shown.removeprefix("防").removesuffix("…"),
+                            (block or "—")
+                            if not shown.endswith("…")
+                            else block.split("/")[0].strip(),
+                            move_id,
+                        )
 
     def test_back_navigation_is_wired_on_every_page(self):
         self.assertEqual(self.first_run.returncode, 0)
@@ -1551,7 +1574,8 @@ class Season2BuildTests(unittest.TestCase):
         }.items():
             with self.subTest(record_id=record_id):
                 self.assertEqual(rows[record_id]["kind"], "move")
-                self.assertEqual(rows[record_id]["cells"][-1]["text"], target_text)
+                self.assertEqual(rows[record_id]["cells"][4]["class"], "rng")
+                self.assertEqual(rows[record_id]["cells"][4]["text"], target_text)
                 self.assertIn('class="throw-break"', row_markup(html, record_id))
         wall_throw = rows["Armor_King-WALL.1+3"]
         self.assertEqual(wall_throw["kind"], "throw")
@@ -1581,6 +1605,74 @@ class Season2BuildTests(unittest.TestCase):
                         translation.get("stance_names", {}),
                     )
                     self.assertIn('class="cmd-gfx"', rendered)
+
+
+class FrameAdvantageTests(unittest.TestCase):
+    """What the frames view says about a Wavu value, and in which colour."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_builder_module()
+
+    def test_values_are_wavus_own_minus_wiki_furniture(self):
+        for raw, shown in (
+            ("-9", "-9"),
+            ("+27a (+17)", "+27a (+17)"),
+            ("+7a(-2)", "+7a (-2)"),
+            ("-6[1]", "-6"),
+            ("-14?", "-14?"),
+            ("-", ""),
+            ("N/A", ""),
+            ("", ""),
+            ("!", "!"),
+        ):
+            with self.subTest(raw=raw):
+                self.assertEqual(self.module.advantage_text(raw), shown)
+
+    def test_a_range_has_to_clear_the_line_at_both_ends(self):
+        for text, tone in (
+            ("-10", "punish"),
+            ("-9", ""),
+            ("-12~-11", "punish"),
+            ("-12~-8", ""),
+            ("-3c~+3c", ""),
+            ("+1", "plus"),
+            ("+0", ""),
+            ("±0", ""),
+            ("+1~+6", "plus"),
+            ("+8 HBS / -3 ROL", ""),
+            ("!", ""),
+            ("", ""),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.module.advantage_class(text), tone)
+
+    def test_a_long_value_keeps_its_whole_text_in_the_tooltip(self):
+        html, title = self.module.advantage_markup("+1~+6 / -6~-1 HBS", 11)
+        self.assertEqual(html, "+1~<wbr>+6…")
+        self.assertEqual(title, ' title="+1~+6 / -6~-1 HBS"')
+
+    def test_a_long_hit_value_above_a_counter_line_stays_on_one_line(self):
+        html, title = self.module.advantage_markup(
+            "+14d (-3) FDFA", 12, one_line=True
+        )
+        self.assertEqual(html, "+14d…")
+        self.assertEqual(title, ' title="+14d (-3) FDFA"')
+        # short enough to fit: shown whole
+        self.assertEqual(
+            self.module.advantage_markup("+10a (+1)", 12, one_line=True),
+            ("+10a (+1)", ""),
+        )
+
+    def test_no_frames_view_where_there_is_no_pair_to_swap(self):
+        html = (TOOLS.parent / "docs" / "king_tk8_movelist.html").read_text(
+            encoding="utf-8"
+        )
+        for table in re.findall(
+            r'<table class="(?:throw|ten-string)-table">.*?</table>', html, re.S
+        ):
+            self.assertNotIn('class="blk', table)
+            self.assertNotIn('class="ohit', table)
 
 
 class LocaleThreadingTests(unittest.TestCase):

@@ -1,0 +1,111 @@
+/* ---- frames view --------------------------------------------------------
+   Shared verbatim by both page families (the generator pages via
+   build_season2.py, the five pipeline pages via patch_legacy_pages.py).
+
+   Every move row carries both pairs of columns and shows one of them: damage
+   + hit level by default, frames on block + on hit under `body.fd-mode`. A
+   sixth and seventh visible column was not an option -- see the budget in
+   locales.py, where every share but the name's is already at its floor -- and
+   hiding a pair takes it out of the table grid, so the two that remain land on
+   the same fourth and fifth column. Only their split changes: an on-hit value
+   like `+27a (+17)` needs more room than an on-block one.
+
+   Throw tables and ten-string tables have no such pair and ignore this.
+
+   The display rules are !important because both families already set
+   `display` on their cells with selectors of very different weight (the phone
+   layouts turn every td into a block), and losing to any one of them shows
+   four columns at once.
+   ---------------------------------------------------------------------- */
+
+td.blk,
+td.ohit {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+section:not(.tipsPage) tr td.blk,
+section:not(.tipsPage) tr td.ohit,
+section:not(.tipsPage) tr[data-record-id] td.blk,
+section:not(.tipsPage) tr[data-record-id] td.ohit {
+  white-space: normal;
+  /* the markup says where a value may wrap: after ~ and / only */
+  overflow-wrap: normal;
+  line-height: 1.2;
+}
+
+td.blk.plus,
+.sp-plus { color: var(--hi); font-weight: 700; }
+
+td.blk.punish,
+.sp-punish { color: var(--low); font-weight: 700; }
+
+td.ohit .adch {
+  display: block;
+  opacity: .8;
+}
+
+td.ohit .nb,
+td.blk .nb { white-space: nowrap; }
+
+/* the phone layouts drop the header row, so there the cell names itself */
+.adl { display: none; }
+
+.legend .lgsub.fd-only { display: none; }
+body.fd-mode .legend .lgsub.fd-only { display: flex; }
+
+th.c-blk,
+th.c-hit,
+td.blk,
+td.ohit,
+body.fd-mode th.c-dmg,
+body.fd-mode th.c-lvl,
+body.fd-mode table.move-table td.dmg,
+body.fd-mode table.move-table td.rng {
+  display: none !important;
+}
+
+/* the pipeline tables carry no class; only their move rows have these cells.
+   Its own rule, so a browser without :has drops just this one. */
+body.fd-mode tr:has(> td.blk) > td.dmg,
+body.fd-mode tr:has(> td.blk) > td.rng {
+  display: none !important;
+}
+
+body.fd-mode th.c-blk,
+body.fd-mode th.c-hit,
+body.fd-mode td.blk,
+body.fd-mode td.ohit {
+  display: table-cell !important;
+}
+
+body.fd-mode table.move-table col:nth-child(4) { width: 10% !important; }
+body.fd-mode table.move-table col:nth-child(5) { width: 13% !important; }
+
+@media (max-width: 640px) {
+  body.fd-mode td.blk,
+  body.fd-mode td.ohit {
+    display: block !important;
+  }
+
+  section:not(.tipsPage) tr td.blk,
+  section:not(.tipsPage) tr td.ohit,
+  section:not(.tipsPage) tr[data-record-id] td.blk,
+  section:not(.tipsPage) tr[data-record-id] td.ohit {
+    flex: 0 0 auto;
+    font-size: 11px;
+  }
+
+  .adl {
+    display: inline;
+    margin-right: 4px;
+    font-style: normal;
+    opacity: .7;
+  }
+
+  td.ohit .adch {
+    display: inline;
+    margin-left: 6px;
+  }
+}

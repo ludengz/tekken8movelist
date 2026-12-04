@@ -85,6 +85,26 @@ treatment A）：
   那是针对页面手写的内容，无法从任何快照重新生成。
   `page-intro` 从标题带移到页脚。
 
+## 帧数视图（2026-12-03）
+
+每个招式行同时带两组列，一次只显示一组：默认「伤害 + 判定」，标题带「数据」开关切到
+「被防 + 命中」（`body.fd-mode`，localStorage `tk-cols`）。起因：标题写着 Frame Data，
+页面却只有发生帧；GSC 12 天里搜 frame data 的词展示 130 次、点击 0 次。
+
+- **不加第六、七列**：`TABLE_COLUMNS` 除招式名外都已卡在下限。藏掉一组后，剩下两列仍落在
+  第 4、5 个 `<col>` 上，所以几何与默认视图相同。
+- **数值一律是 Wavu 原文**，不重算、不补值；只去掉脚注号 `[1]`，空 / `-` / `N/A` 显示 `—`。
+  后缀字母含义出自 wavu.wiki/t/Notation；`cg` 这类组合 Wavu 没有定义，图例只解释单字母。
+- **上色规则**：整个区间都 > 0 才蓝，整个区间都 ≤ −10 才红（`-12~-8` 不上色）。
+- **换行只许在 `~` 和 `/` 之后**（标记里的 `<wbr>`）；`-18d` 断成两行会读成两个数，
+  门禁 `brokenFrameValues` 盯这个。
+- **帧差属于最后一击**，所以管线页只接受整串匹配（`patch_legacy_pages.advantage_for`），
+  与英文名那次「借第一击」是同一个坑；句中带条件词的行显示 `—`。
+- 投技表与十连技表没有这一组，不参与切换。
+- 共用文件：`frame_columns.css` / `.js`、`frame_advantage.py`。38 个生成器页读
+  `source/{key}.json` 的 block/hit/counter_hit；5 个管线页读 `wavu_{key}_adv.txt`
+  （`tools/wavu_frames.py` 从保存的 Wavu 页面提取）。
+
 ## 角色页 → 主页 返回导航
 
 2026-07-24 起 41 页统一带两个回主页入口（spec:
@@ -343,8 +363,8 @@ S3 末位范马勇次郎尚未发售，主页保留其占位卡。
    （期望值用分区/覆盖率脚本推导，勿手算）→ 构建 → 门禁。
 3. 运行 `pwsh -File tools\validate_season2.ps1`：单一入口会重建全部自包含 HTML，
    执行生成器与 Law 回归，并用 Playwright 按每角色 10 状态（桌面 6 + 响应式 4）
-   校验 UI、几何、裁切、状态恢复与 console 错误（38 角色 × 3 语系共 684 状态），另跑
-   5 个管线页 × 3 语系 × 3 记法共 45 状态的图例可见性检查（这些页不在 684 状态门禁内），并检查
+   校验 UI、几何、裁切、状态恢复与 console 错误（38 角色 × 3 语系共 988 状态，含帧数视图），另跑
+   5 个管线页 × 3 语系 ×（3 记法 + 帧数视图）共 60 状态的检查（这些页不在 988 状态门禁内），并检查
    `docs/` 发布边界、主页链接、头像清单、免责声明与本地资源完整性。
    仅做非浏览器快速检查时可加 `-SkipBrowser`；最终交付不应跳过浏览器门禁。
    `$env:CHARACTERS='jin,king'` 可过滤角色，`$env:SCREENSHOT_DIR` 保留全页截图。
@@ -444,6 +464,7 @@ S3 末位范马勇次郎尚未发售，主页保留其占位卡。
   **Wavu 已把多数角色的十连技从招式卡片迁成 wikitable**：刷新时必须带
   `--tables`（`TK8.grabTens` 抓的表格），否则这些角色的十连技会被静默删光。
   表格合成按「每个 10 Hit Combo N 一条链」，表头行不是一击（见 KNOWLEDGE §15）。
+- `frame_advantage.py` / `frame_columns.css` / `frame_columns.js` / `wavu_frames.py` — 帧数视图（见上，43 页共用）
 - `roster.py` — 页脚角色名单（解析主页卡片，两套页面共用；样式在 `back_nav.css`）
 - `build_404.py` — 生成 `docs/404.html`（门禁重建）；`build_sitemap.py` 含按内容哈希的 lastmod
 - `carry_translations.py` — Wavu 刷新后承接中文名、十连技按位次命名、列出待人工翻译（流程见 KNOWLEDGE §15）
@@ -454,10 +475,10 @@ S3 末位范马勇次郎尚未发售，主页保留其占位卡。
 - `scan_gfx_fallbacks.py` — 扫描 41 页 td.cmd 未图形化格子（主表回退快查）
 - `scan_combo_literals.py` — 连招区 combo-literal 回退清单（分类统计英文残句/架势码/伤害标注；不含 COMBO_STANCE_ALIASES 合并，eddy 的 MD 类别名在构建页生效）
 - `test_season2_pages.py` — 数据、分区、DOM 与幂等回归测试(38 角色)
-- `validate_season2.ps1` / `validate_season2.mjs` — 重建、回归测试与 684 状态 Playwright 几何门禁的单一入口(支持 CHARACTERS 过滤)
+- `validate_season2.ps1` / `validate_season2.mjs` — 重建、回归测试与 988 状态 Playwright 几何门禁的单一入口(支持 CHARACTERS 过滤)
 - `validate_site_sweep.mjs` — 门禁的「宽而浅」一步(2026-11-19):**全部 133 页**(含主页、404、5 个管线页)
   × 360/768/1024/1480 查横向溢出、脚本错误、坏图、表格文字截断,两种主题下查页脚与徽标对比度;
-  `SITE_ROOT=` 可指向旧构建证明它会失败。上面那 684 状态是「深而窄」,两者互补
+  `SITE_ROOT=` 可指向旧构建证明它会失败。上面那 988 状态是「深而窄」,两者互补
 - `legacy_layout.css` — 只注入管线页:与生成器相同的 1280px 单栏断点(此前 768px 平板横向溢出最多 251px)
 - `source/{key}.json` / `{key}_zh.json` / `{key}_combos.json` — 结构化源快照
 - `wavu_{char}.txt` — 各角色 input|startup 帧数据(浏览器抓取存档)

@@ -46,7 +46,14 @@ from legacy_en import (  # noqa: E402
     CAPSULES, COMMAND_WORDS, MOVE_DESCRIPTIONS, MOVE_NAMES, PHRASES, TABLE_HEADS,
     TAG_NAMES,
 )
-from locales import LOCALES, alternate_links, public_url, strings  # noqa: E402
+from frame_advantage import column_heads, column_switch  # noqa: E402
+from locales import (  # noqa: E402
+    DEFAULT_LOCALE,
+    LOCALES,
+    alternate_links,
+    public_url,
+    strings,
+)
 from move_name_en import english_name  # noqa: E402
 from patch_legacy_pages import LEGACY_PAGES  # noqa: E402
 from roster import ROSTER_BLOCK, render_roster  # noqa: E402
@@ -457,6 +464,33 @@ def retarget(markup: str, filename: str) -> str:
     return markup
 
 
+def swap_frame_chrome(markup: str, filename: str) -> str:
+    """The frames view's switch, headers, cell labels and legend in English.
+
+    All four are rendered from `locales`, on these pages as on the generator's,
+    so the English comes from there too rather than from a second copy in the
+    phrase table.
+    """
+    source, target = strings(DEFAULT_LOCALE), strings(LOCALE)
+    swaps = [
+        (column_switch(source), column_switch(target)),
+        (column_heads(source), column_heads(target)),
+        (
+            f'<div class="lgsub fd-only">{source["legendFrames"]}</div>',
+            f'<div class="lgsub fd-only">{target["legendFrames"]}</div>',
+        ),
+    ]
+    swaps += [
+        (f'<i class="adl">{source[name]}</i>', f'<i class="adl">{target[name]}</i>')
+        for name in ("advBlock", "advHit")
+    ]
+    for old, new in swaps:
+        if old not in markup:
+            raise SystemExit(f"{filename}: frames view markup not found: {old[:60]}")
+        markup = markup.replace(old, new)
+    return markup
+
+
 def build(key: str, filename: str, missing: Missing) -> str:
     cfg = pipeline.CONFIG[key]
     names = load_wavu_names(key)
@@ -487,6 +521,7 @@ def build(key: str, filename: str, missing: Missing) -> str:
     # helps a Chinese reader, `Throws Throws` helps nobody.
     markup = EN_TWIN.sub("", markup)
 
+    markup = swap_frame_chrome(markup, filename)
     markup = translate_markup(markup, missing, key)
     markup = add_legend_ref_note(markup, key)
     markup = retarget(markup, filename)
