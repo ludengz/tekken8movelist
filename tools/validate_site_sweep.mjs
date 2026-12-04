@@ -12,6 +12,7 @@
 //   character pages, same widths     no table text cut off by an ellipsis or
 //                                    hidden overflow (both axes)
 //   character pages, same widths     again in the frames view (column switch)
+//                                    and again in text notation
 //   character pages, both themes     footer text and tag badges at WCAG AA
 //
 // The network is cut off: everything a page needs is local, and an external
@@ -176,6 +177,12 @@ try {
         const inFrames = await page.evaluate(inspect, { character: true, checkContrast: false });
         problems.push(...inFrames.map((problem) => `frames view: ${problem}`));
         await page.locator('#cdm').click();
+        // and in text notation, where commands are letters at the name's size
+        // and a long one has to wrap rather than widen the page (2026-12)
+        await page.locator('#nt').click();
+        const inText = await page.evaluate(inspect, { character: true, checkContrast: false });
+        problems.push(...inText.map((problem) => `text notation: ${problem}`));
+        await page.locator('#ng').click();
       }
       problems.push(...errors);
       checks += 1;

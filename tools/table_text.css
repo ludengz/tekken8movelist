@@ -31,6 +31,30 @@ td.cmd .tk-in {
   font-size: 12px;
 }
 
+/* Text notation reads the command as letters, so it gets the name's size.
+   Until 2026-12 it inherited td.cmd's base -- 8.5px on the generator pages,
+   9.5px on the pipeline pages -- which was only ever meant as the fallback
+   under the button maps: about 10.6px on screen after the zoom, against the
+   name's 13.8px, and the one thing in the row a text-notation reader has to
+   read character by character. The column is wide enough that the change
+   moves no command onto a third line; the gate's text-notation states check
+   that (vertical overflow in the fixed-height rows). */
+body.txt-mode td.cmd .cmd-txt {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+/* The generator pages already let a text command wrap (season2_page.css);
+   the pipeline pages kept it on one line, so a long one pushed into the next
+   cell (law's "In Heat, Dragon Charge auto-parries punches" at 1024px) or
+   widened the page on a phone (jun's Heat rows, 55px at 390px). Their rows
+   size to content -- law's synced lists have a 38px floor, which two lines
+   clear -- so wrapping costs a taller row at most. */
+body.txt-mode tr:not([data-record-id]) td.cmd .cmd-txt {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* The pipeline pages were authored for Chinese and set `white-space: nowrap`
    with an ellipsis on the name cell, which is right for 背向右拳 and wrong for
    "Back-Turned Right Punch": on the English tree 16 of law's names, and others
